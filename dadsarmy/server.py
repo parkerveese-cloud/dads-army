@@ -51,7 +51,7 @@ import xml.etree.ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-VERSION = "1.28.0"
+VERSION = "1.28.1"
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.realpath(os.path.join(APP_DIR, "static"))
 DATA_DIR = os.path.abspath(os.environ.get("DADSARMY_DATA", os.path.join(APP_DIR, "data")))
@@ -11313,8 +11313,9 @@ SENSOR_ROLES = [
     ("power", "Mains electricity", False, ("binary_sensor", "sensor"), ("power", "plug", "problem", "voltage"),
      "Something that only changes in a power cut, like a UPS status or a mains voltage sensor. Home Assistant needs a "
      "UPS to keep running in a power cut."),
-    ("battery", "Backup battery or UPS charge", False, ("sensor",), ("battery",),
-     "How much charge your UPS or home battery has left."),
+    # 1.28.1: several, such as two solar batteries, or one and a UPS. The lowest counts.
+    ("battery", "Backup battery or UPS charge", True, ("sensor",), ("battery",),
+     "How much charge your UPS or home batteries have left, solar ones included. Choose them all: the lowest counts."),
     ("gas_alarm", "Gas or carbon monoxide alarm", True, ("binary_sensor", "sensor"), ("gas", "carbon_monoxide"), ""),
     ("smoke_alarm", "Smoke or heat alarm", True, ("binary_sensor",), ("smoke", "heat"), ""),
     ("leak", "Water leak sensor", True, ("binary_sensor",), ("moisture",), ""),
@@ -11722,9 +11723,12 @@ def assess(s, home, mem=None, now=None):
             add(4, "power_cut_long", "Power cut %s" % length)
         else:
             add(3, "power_cut", "Power cut %s" % length)
-        batt = number((r.get("battery") or [None])[0])
-        if batt is not None and reading("battery", batt, ((20, 4),), 5, "<"):
-            add(4, "battery_low", "Backup battery at %d%%" % int(batt))
+        # Each battery backs something (the house, the router), so the lowest counts, named when there are several.
+        batts = [(v, x["name"]) for v, x in ((number(x), x) for x in r.get("battery", [])) if v is not None]
+        if batts:
+            batt, which = min(batts)
+            if reading("battery", batt, ((20, 4),), 5, "<"):
+                add(4, "battery_low", "Backup battery at %d%%" % int(batt) + (" (%s)" % which if len(batts) > 1 else ""))
     net = (r.get("internet") or [None])[0]
     if net and net["ok"] and str(net["state"]).lower() == "off":
         add(2, "internet_down", "Internet down")
@@ -11851,14 +11855,15 @@ def suggest_sensors(c):
     outdoor = ([r for r in c["outdoor_temp"] if r["entity_id"].startswith("weather.")]
                + [r for r in c["outdoor_temp"] if OUTSIDE_RE.search(text(r)) and not GADGET_RE.search(text(r))])
     power = [r for r in c["power"] if re.search(r"ups|nut|mains|grid|outage|power", text(r), re.I)]
-    batt = [r for r in c["battery"] if re.search(r"ups|nut|backup|powerwall|home ?battery|storage", text(r), re.I)]
+    batt = [r for r in c["battery"] if re.search(r"ups|nut|backup|powerwall|home ?battery|storage|solar|givtcp|"
+                                                 r"state.of.charge|(?<![a-z])soc(?![a-z])", text(r), re.I)]
     net = [r for r in c["internet"] if re.search(r"internet|wan|online|broadband", text(r), re.I)]
     air = [r for r in c["air"] if OUTSIDE_RE.search(text(r))] or c["air"][:1]
     return {"indoor_temp": [r["entity_id"] for r in indoor[:6]],
             "outdoor_temp": outdoor[0]["entity_id"] if outdoor else "",
             "humidity": [r["entity_id"] for r in hum[:6]],
             "power": power[0]["entity_id"] if power else "",
-            "battery": batt[0]["entity_id"] if batt else "",
+            "battery": [r["entity_id"] for r in batt[:6]],
             "gas_alarm": [r["entity_id"] for r in c["gas_alarm"][:10]],
             "smoke_alarm": [r["entity_id"] for r in c["smoke_alarm"][:10]],
             "leak": [r["entity_id"] for r in c["leak"][:10]],

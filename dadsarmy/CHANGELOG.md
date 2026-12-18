@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.28.1
+
+**More than one backup battery**
+
+- **Home sensors take every backup battery you have.** Under **Backup battery or UPS charge** you could choose only one, so a home with two solar batteries, or a solar battery and a UPS, had to leave one out. Now they're tick boxes, like the indoor temperatures.
+- **The lowest one counts.** Each battery keeps something going, the house or the router, so in a power cut the level goes to SEVERE when any of them is under 20%, and says which: *Backup battery at 15% (Garage battery)*.
+- **Suggest sensors for me** now finds solar batteries too, from their state of charge, as well as UPS and home batteries.
+- The battery you'd already chosen is kept.
+
 ## 1.28.0
 
 **Each person's diet and needs, and a calmer alert level**

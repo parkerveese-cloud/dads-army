@@ -319,7 +319,7 @@ In Dads Army, open **HQ → Home sensors** (or tap **?**, then **Choose home sen
 | Outdoor temperature (a sensor or your weather forecast) | −5°C or colder, or 30°C or hotter (MODERATE); −10°C or 35°C (SUBSTANTIAL) |
 | Indoor humidity | 80% or more (MODERATE), for damp and mould |
 | Mains electricity | A power cut (SUBSTANTIAL); over 12 hours (SEVERE) |
-| Backup battery or UPS charge | Under 20% during a power cut (SEVERE) |
+| Backup battery or UPS charge (choose them all: solar batteries, a UPS and so on) | Any one under 20% during a power cut (SEVERE) |
 | Gas or carbon monoxide alarm | Going off (CRITICAL) |
 | Smoke or heat alarm | Going off (CRITICAL) |
 | Water leak sensor | A leak (SUBSTANTIAL) |

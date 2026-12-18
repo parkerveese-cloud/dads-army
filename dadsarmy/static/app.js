@@ -2598,7 +2598,7 @@
     'Dads Army tip': 'tip', 'Electricity networks': 'net' };
   var LEVEL_RULES = {
     5: ['An Emergency Alert for your area', 'A severe flood warning', 'A gas, carbon monoxide or smoke alarm going off'],
-    4: ['A red weather warning', 'A flood warning', 'A power cut over 12 hours, or with the backup battery under 20%',
+    4: ['A red weather warning', 'A flood warning', 'A power cut over 12 hours, or with a backup battery under 20%',
       'The coldest room under 9°C, or the warmest 33°C or more', 'PM2.5 air pollution of 75 µg/m³ or more'],
     3: ['An amber weather warning', 'A possible fire within 3 km', 'A power cut', 'A water leak',
       'A river near you higher than it\'s been for years',
@@ -2806,7 +2806,7 @@
       'when your food or water wouldn\'t last 3 days, when there\'s a power cut and you have no torches or power bank, ' +
       'or when the home is cold and you have no blankets or warm clothes. Only real danger makes it CRITICAL. UKHSA advises heating the rooms you use to at least 18°C, so below that you get cold-weather advice even at LOW.</p>' +
       '<p class="small">It goes up at once, but only comes down once what raised it has been gone, or lower, for half an hour. ' +
-      'A reading also has to come back past its line before it stops counting: by a degree for temperatures, and by 5 for humidity, PM2.5 and the backup battery. ' +
+      'A reading also has to come back past its line before it stops counting: by a degree for temperatures, and by 5 for humidity, PM2.5 and the backup batteries. ' +
       'So a room hovering at 30°C doesn\'t switch the level back and forth. Alarms going off, and your stores, count as they are now.</p>' +
       '<h3>The UK\'s own levels</h3>' +
       '<p class="small">The names are the UK\'s five national threat levels, the nearest British equivalent to America\'s DEFCON. They\'re set by MI5\'s Joint Terrorism Analysis Centre: ' +
