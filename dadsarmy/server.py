@@ -51,7 +51,7 @@ import xml.etree.ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-VERSION = "1.28.1"
+VERSION = "1.28.2"
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.realpath(os.path.join(APP_DIR, "static"))
 DATA_DIR = os.path.abspath(os.environ.get("DADSARMY_DATA", os.path.join(APP_DIR, "data")))
@@ -11313,9 +11313,10 @@ SENSOR_ROLES = [
     ("power", "Mains electricity", False, ("binary_sensor", "sensor"), ("power", "plug", "problem", "voltage"),
      "Something that only changes in a power cut, like a UPS status or a mains voltage sensor. Home Assistant needs a "
      "UPS to keep running in a power cut."),
-    # 1.28.1: several, such as two solar batteries, or one and a UPS. The lowest counts.
+    # 1.28.1: several, such as two solar batteries, or one and a UPS. 1.28.2: low only when they all are.
     ("battery", "Backup battery or UPS charge", True, ("sensor",), ("battery",),
-     "How much charge your UPS or home batteries have left, solar ones included. Choose them all: the lowest counts."),
+     "How much charge your UPS or home batteries have left, solar ones included. Choose them all: they only count as "
+     "low when they all are."),
     ("gas_alarm", "Gas or carbon monoxide alarm", True, ("binary_sensor", "sensor"), ("gas", "carbon_monoxide"), ""),
     ("smoke_alarm", "Smoke or heat alarm", True, ("binary_sensor",), ("smoke", "heat"), ""),
     ("leak", "Water leak sensor", True, ("binary_sensor",), ("moisture",), ""),
@@ -11723,12 +11724,15 @@ def assess(s, home, mem=None, now=None):
             add(4, "power_cut_long", "Power cut %s" % length)
         else:
             add(3, "power_cut", "Power cut %s" % length)
-        # Each battery backs something (the house, the router), so the lowest counts, named when there are several.
-        batts = [(v, x["name"]) for v, x in ((number(x), x) for x in r.get("battery", [])) if v is not None]
+        # 1.28.2: the batteries are low only when they all are, so the fullest counts. One that can't be read is left
+        # out: in a power cut that's more often one that's run flat than one that's full.
+        chosen = r.get("battery", [])
+        batts = [(v, x["name"]) for v, x in ((number(x), x) for x in chosen) if v is not None]
         if batts:
-            batt, which = min(batts)
+            batt, which = max(batts)
             if reading("battery", batt, ((20, 4),), 5, "<"):
-                add(4, "battery_low", "Backup battery at %d%%" % int(batt) + (" (%s)" % which if len(batts) > 1 else ""))
+                add(4, "battery_low", "Backup batteries low, the fullest at %d%%" % int(batt) if len(batts) > 1 else
+                    "Backup battery at %d%%" % int(batt) + (" (%s)" % which if len(chosen) > 1 else ""))
     net = (r.get("internet") or [None])[0]
     if net and net["ok"] and str(net["state"]).lower() == "off":
         add(2, "internet_down", "Internet down")

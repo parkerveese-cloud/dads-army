@@ -1,5 +1,6 @@
 """1.28.1: more than one backup battery. Home sensors let you choose only one, so a home with two solar batteries,
-or a solar battery and a UPS, had to leave one out. Now you can choose them all, and the lowest counts."""
+or a solar battery and a UPS, had to leave one out. Now you can choose them all. 1.28.2: they're low only when they
+all are, so the fullest counts."""
 from support import AppTest, FakeHA, server
 
 HOUR = 3600.0
@@ -61,13 +62,19 @@ class BatteriesTest(AppTest):
         self.assertEqual([(r["entity_id"], r["value"]) for r in got],
                          [("sensor.house_battery_soc", "64"), ("sensor.garage_battery_soc", "31")])
 
-    def test_the_lowest_counts_and_is_named(self):
-        house, garage = batt(80, "House battery", "sensor.house_soc"), batt(15)
-        sit = self.look(power=[CUT], battery=[house, garage])
+    def test_low_only_when_they_all_are(self):
+        def house(v):
+            return batt(v, "House battery", "sensor.house_soc")
+        # One still has charge: just the power cut.
+        sit = self.look(power=[CUT], battery=[house(80), batt(15)])
+        self.assertEqual(sit["level"], 3)
+        self.assertNotIn("battery_low", [r["key"] for r in sit["reasons"]])
+        # Both under 20%: SEVERE, by the fuller one.
+        sit = self.look(wait=15, power=[CUT], battery=[house(18), batt(15)])
         self.assertEqual(sit["level"], 4)
-        self.assertIn("Backup battery at 15% (Garage battery)", [r["title"] for r in sit["reasons"]])
-        # Both well charged: just the power cut.
-        sit = self.look(wait=HOUR, power=[CUT], battery=[house, batt(60)])
+        self.assertIn("Backup batteries low, the fullest at 18%", [r["title"] for r in sit["reasons"]])
+        # One charged back up (the sun came out): low no longer, once the half hour's grace is over.
+        sit = self.look(wait=HOUR, power=[CUT], battery=[house(60), batt(15)])
         self.assertEqual(sit["level"], 3)
         self.assertNotIn("battery_low", [r["key"] for r in sit["reasons"]])
 
@@ -80,7 +87,7 @@ class BatteriesTest(AppTest):
         sit = self.look(power=[CUT], battery=[gone, batt(70)])
         self.assertEqual(sit["level"], 3)
         sit = self.look(wait=HOUR, power=[CUT], battery=[gone, batt(10)])
-        self.assertIn("Backup battery at 10%", [r["title"] for r in sit["reasons"]])   # only one could be read
+        self.assertIn("Backup battery at 10% (Garage battery)", [r["title"] for r in sit["reasons"]])   # only one read
 
     def test_only_in_a_power_cut(self):
         self.assertEqual(self.look(battery=[batt(5), batt(9, "House battery", "sensor.house_soc")])["level"], 1)

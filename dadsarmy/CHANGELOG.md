@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.28.2
+
+**Backup batteries are low only when they all are**
+
+- With more than one backup battery chosen in Home sensors, a power cut now goes to SEVERE only when they're all under 20%, not when any one is. While one still has charge, there's still backup power. It says so: *Backup batteries low, the fullest at 15%*.
+- A battery that can't be read is left out, as before. In a power cut that's more often one that's run flat than one that's full.
+
 ## 1.28.1
 
 **More than one backup battery**

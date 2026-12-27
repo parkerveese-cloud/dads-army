@@ -2598,7 +2598,7 @@
     'Dads Army tip': 'tip', 'Electricity networks': 'net' };
   var LEVEL_RULES = {
     5: ['An Emergency Alert for your area', 'A severe flood warning', 'A gas, carbon monoxide or smoke alarm going off'],
-    4: ['A red weather warning', 'A flood warning', 'A power cut over 12 hours, or with a backup battery under 20%',
+    4: ['A red weather warning', 'A flood warning', 'A power cut over 12 hours, or with the backup batteries all under 20%',
       'The coldest room under 9°C, or the warmest 33°C or more', 'PM2.5 air pollution of 75 µg/m³ or more'],
     3: ['An amber weather warning', 'A possible fire within 3 km', 'A power cut', 'A water leak',
       'A river near you higher than it\'s been for years',
